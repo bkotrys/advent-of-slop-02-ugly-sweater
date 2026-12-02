@@ -1,0 +1,483 @@
+:root {
+  --red: #b8232f;
+  --green: #0f3b2d;
+  --cream: #f6ecd6;
+  --ink: #1b1512;
+  --serif: Georgia, 'Times New Roman', serif;
+  --sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #0b0a12;
+  color: var(--cream);
+  font: 15px/1.4 var(--sans);
+}
+
+#stage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+}
+
+.kicker {
+  font: 700 0.7rem/1.2 var(--sans);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+/* Top left: the broadcast title and who is walking. */
+.left {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  width: min(23rem, calc(100vw - 2rem));
+  display: grid;
+  gap: 0.75rem;
+  pointer-events: none;
+}
+
+.brand .kicker {
+  display: inline-block;
+  padding: 0.2rem 0.5rem;
+  background: var(--red);
+  color: var(--cream);
+}
+
+.brand .kicker::before {
+  content: '';
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.4rem;
+  border-radius: 50%;
+  background: var(--cream);
+  animation: blink 1.4s steps(2) infinite;
+}
+
+.brand h1 {
+  margin-top: 0.35rem;
+  font: italic 700 clamp(1.5rem, 3.2vw, 2.3rem) / 1.02 var(--serif);
+  text-shadow: 0 2px 12px rgb(0 0 0 / 0.7);
+}
+
+/* Cards look like a label sewn into a collar. */
+.card {
+  background: var(--cream);
+  color: var(--ink);
+  border-radius: 0.35rem;
+  outline: 2px dashed var(--green);
+  outline-offset: -0.4rem;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.45);
+}
+
+.now {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.8rem;
+  padding: 0.9rem;
+}
+
+.now canvas {
+  width: 5.2rem;
+  height: auto;
+  border-radius: 0.2rem;
+  box-shadow: 0 0 0 2px var(--ink);
+  transform: rotate(-2deg);
+}
+
+.now .kicker {
+  color: var(--red);
+}
+
+.now h2 {
+  font: italic 700 1.25rem/1.1 var(--serif);
+}
+
+.now #bio {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+.now .wearing {
+  margin-top: 0.4rem;
+  font: 0.95rem/1.2 var(--serif);
+}
+
+.now .wearing em {
+  font-weight: 700;
+  color: var(--red);
+}
+
+.small {
+  font-size: 0.75rem;
+  opacity: 0.75;
+}
+
+#tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-top: 0.4rem;
+  list-style: none;
+}
+
+#tags li {
+  padding: 0.08rem 0.4rem;
+  border: 1px solid var(--green);
+  border-radius: 1rem;
+  color: var(--green);
+  font-size: 0.7rem;
+}
+
+.care {
+  margin-top: 0.4rem;
+  font: 0.68rem/1.3 ui-monospace, Menlo, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.7;
+}
+
+.shame {
+  justify-self: start;
+  padding: 0.7rem 0.9rem;
+  max-width: 100%;
+  background: rgb(15 59 45 / 0.92);
+  color: var(--cream);
+  border-radius: 0.35rem;
+}
+
+.shame h2 {
+  font: italic 700 1rem/1.1 var(--serif);
+}
+
+.shame ol {
+  list-style: none;
+  margin-top: 0.3rem;
+  display: grid;
+  gap: 0.15rem;
+  font-size: 0.78rem;
+}
+
+.shame li {
+  display: grid;
+  grid-template-columns: 1.6rem 1fr;
+}
+
+.shame b {
+  color: #f2c21b;
+}
+
+/* Right: the judges. */
+.judges {
+  position: fixed;
+  top: 2.6rem;
+  right: 1rem;
+  width: min(20rem, calc(100vw - 2rem));
+  display: grid;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.judge {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.65rem 0.8rem;
+  opacity: 0.72;
+  transition:
+    opacity 0.3s,
+    transform 0.3s;
+}
+
+.judge.scored {
+  opacity: 1;
+  animation: pop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+.judge .face {
+  font-size: 1.7rem;
+  line-height: 1;
+}
+
+.judge h3 {
+  font: italic 700 1rem/1.1 var(--serif);
+}
+
+.judge small {
+  display: block;
+  font: 0.65rem/1.3 ui-monospace, Menlo, monospace;
+  color: var(--green);
+  min-height: 0.85rem;
+}
+
+.judge .line {
+  font-size: 0.82rem;
+  line-height: 1.3;
+}
+
+.judge .score {
+  min-width: 2.6rem;
+  text-align: center;
+  font: 700 1.7rem/1 var(--serif);
+  color: var(--red);
+}
+
+.verdict {
+  padding: 0.7rem 0.9rem;
+  background: var(--red);
+  color: var(--cream);
+  border-radius: 0.35rem;
+  opacity: 0;
+  transform: translateY(-0.5rem) rotate(-1deg);
+  transition:
+    opacity 0.3s,
+    transform 0.3s;
+}
+
+.verdict.show {
+  opacity: 1;
+  transform: rotate(-1deg);
+}
+
+.verdict span {
+  font: 700 0.7rem/1 var(--sans);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.verdict b {
+  float: right;
+  font: 700 1.5rem/0.9 var(--serif);
+}
+
+.verdict p {
+  margin-top: 0.3rem;
+  font: italic 1rem/1.2 var(--serif);
+}
+
+/* Bottom. */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 6.6rem;
+  max-width: min(32rem, calc(100vw - 2rem));
+  padding: 0.5rem 0.9rem;
+  background: rgb(11 10 18 / 0.88);
+  border-left: 4px solid var(--red);
+  font: italic 1rem/1.3 var(--serif);
+  text-align: center;
+  opacity: 0;
+  transform: translate(-50%, 0.6rem);
+  transition:
+    opacity 0.25s,
+    transform 0.25s;
+  pointer-events: none;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.controls {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 3rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.9rem;
+  pointer-events: none;
+}
+
+.controls button {
+  pointer-events: auto;
+  padding: 0.65rem 1.3rem;
+  border: 0;
+  border-radius: 2rem;
+  background: var(--cream);
+  color: var(--green);
+  font: italic 700 1.05rem/1 var(--serif);
+  cursor: pointer;
+  box-shadow:
+    0 0 0 3px var(--green),
+    0 6px 0 3px #06231a;
+  transition: transform 0.08s;
+}
+
+.controls button:hover {
+  background: #fff;
+}
+
+.controls button:active {
+  transform: translateY(4px);
+  box-shadow:
+    0 0 0 3px var(--green),
+    0 2px 0 3px #06231a;
+}
+
+.controls button:focus-visible {
+  outline: 3px solid #f2c21b;
+  outline-offset: 4px;
+}
+
+.hint {
+  padding: 0.3rem 0.7rem;
+  border-radius: 1rem;
+  background: rgb(11 10 18 / 0.75);
+  font-size: 0.8rem;
+}
+
+.ticker {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  height: 2.1rem;
+  background: var(--green);
+  font: 700 0.85rem/2.1rem var(--sans);
+  overflow: hidden;
+}
+
+.ticker .tag {
+  flex: none;
+  padding: 0 0.8rem;
+  background: var(--red);
+  letter-spacing: 0.12em;
+  z-index: 1;
+}
+
+.ticker .track {
+  white-space: pre;
+  padding-left: 1rem;
+  animation: scroll 110s linear infinite;
+}
+
+@keyframes scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.94);
+  }
+}
+
+@media (max-width: 760px) {
+  body {
+    font-size: 13px;
+  }
+
+  .left {
+    top: 0.6rem;
+    left: 0.6rem;
+    gap: 0.5rem;
+    width: calc(100vw - 1.2rem);
+  }
+
+  .brand h1 {
+    font-size: 1.25rem;
+  }
+
+  .brand h1 br {
+    display: none;
+  }
+
+  .now {
+    padding: 0.7rem;
+    gap: 0.6rem;
+  }
+
+  .now canvas {
+    width: 3.6rem;
+  }
+
+  .now #comp,
+  .now .care,
+  .shame {
+    display: none;
+  }
+
+  .judges {
+    top: auto;
+    right: 0.6rem;
+    bottom: 6.4rem;
+    width: calc(100vw - 1.2rem);
+    gap: 0.3rem;
+  }
+
+  .judge {
+    padding: 0.45rem 0.7rem;
+  }
+
+  .judge small {
+    display: none;
+  }
+
+  .judge .face {
+    font-size: 1.2rem;
+  }
+
+  .judge .score {
+    font-size: 1.3rem;
+  }
+
+  .verdict {
+    padding: 0.45rem 0.7rem;
+  }
+
+  .toast {
+    top: 40%;
+    bottom: auto;
+  }
+
+  .hint {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker .track {
+    animation: none;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .brand .kicker::before,
+  .judge.scored {
+    animation: none;
+  }
+}

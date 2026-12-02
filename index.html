@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>My Advent of AI Slop entry</title>
-    <meta name="description" content="Made for Advent of AI Slop, December 2026." />
+    <title>The 42nd Annual Ugly Sweater Gala</title>
+    <meta name="description" content="A fashion show in a school gym. Reluctant models walk the runway in knitted disasters. Grandma, a cat and Uncle Gary give the scores. You have tomatoes." />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="My Advent of AI Slop entry" />
-    <meta property="og:description" content="Made for Advent of AI Slop, December 2026." />
+    <meta property="og:title" content="The 42nd Annual Ugly Sweater Gala" />
+    <meta property="og:description" content="A fashion show in a school gym. Reluctant models walk the runway in knitted disasters. Grandma, a cat and Uncle Gary give the scores. You have tomatoes." />
     <meta property="og:url" content="%VITE_SITE_URL%/" />
     <meta property="og:image" content="%VITE_SITE_URL%/preview.png" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -16,7 +16,77 @@
   </head>
   <body>
     <!-- day: the day of December this was made for, 1 to 24. -->
-    <advent-badge day="1"></advent-badge>
-    <main id="app"></main>
+    <advent-badge day="2"></advent-badge>
+    <main id="app">
+      <canvas id="stage" aria-label="A runway in a school gym. Click to throw a tomato."></canvas>
+
+      <div class="left">
+        <header class="brand">
+          <p class="kicker">Live from Community Hall B</p>
+          <h1>The 42nd Annual <br />Ugly Sweater Gala</h1>
+        </header>
+        <section class="card now" aria-live="polite">
+          <canvas id="swatch" width="240" height="336" aria-hidden="true"></canvas>
+          <div>
+            <p class="kicker">Now walking</p>
+            <h2 id="who"></h2>
+            <p id="bio"></p>
+            <p class="wearing">wearing <em id="sweater"></em></p>
+            <p id="comp" class="small"></p>
+            <ul id="tags"></ul>
+            <p id="care" class="care"></p>
+          </div>
+        </section>
+        <section class="shame" id="shame" hidden>
+          <h2>Hall of Shame</h2>
+          <ol></ol>
+        </section>
+      </div>
+
+      <aside class="judges" aria-live="polite">
+        <article class="card judge">
+          <span class="face" aria-hidden="true">👵</span>
+          <div>
+            <h3>Grandma</h3>
+            <small id="stat0"></small>
+            <p class="line"></p>
+          </div>
+          <b class="score"></b>
+        </article>
+        <article class="card judge">
+          <span class="face" aria-hidden="true">🐈</span>
+          <div>
+            <h3>Chairman Meow</h3>
+            <small id="stat1">glasses pushed off table: 0</small>
+            <p class="line"></p>
+          </div>
+          <b class="score"></b>
+        </article>
+        <article class="card judge">
+          <span class="face" aria-hidden="true">👨‍🦲</span>
+          <div>
+            <h3>Uncle Gary</h3>
+            <small id="stat2">tomatoes witnessed: 0</small>
+            <p class="line"></p>
+          </div>
+          <b class="score"></b>
+        </article>
+        <div class="verdict" id="verdict">
+          <span>Final score</span>
+          <b></b>
+          <p></p>
+        </div>
+      </aside>
+
+      <div class="toast" id="toast" role="status"></div>
+      <div class="controls">
+        <button id="next" type="button">Next victim, please</button>
+        <span class="hint">Click anything to throw a tomato</span>
+      </div>
+      <div class="ticker" aria-hidden="true">
+        <span class="tag">KNIT NEWS</span>
+        <div class="track" id="ticker"></div>
+      </div>
+    </main>
   </body>
 </html>
