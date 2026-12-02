@@ -215,9 +215,14 @@ interface Tomato {
   from: THREE.Vector3;
   to: THREE.Vector3;
   normal: THREE.Vector3;
-  target: THREE.Object3D | undefined;
+  /** What the splat sticks to, and where on it. A model walks on while the tomato flies. */
+  anchor: THREE.Object3D | undefined;
+  local: THREE.Vector3;
+  localNormal: THREE.Vector3;
+  hit: boolean;
   k: number;
 }
+const inverse = new THREE.Matrix4();
 const tomatoes: Tomato[] = [];
 const splats: THREE.Object3D[] = [];
 let thrown = 0;
@@ -244,12 +249,32 @@ canvas.addEventListener('pointerdown', (e) => {
   mesh.add(stalk);
   const from = camera.position.clone().add(new THREE.Vector3(ndc.x * 0.8, -0.9, -1).applyQuaternion(camera.quaternion));
   scene.add(mesh);
-  tomatoes.push({ mesh, from, to, normal, target: hit?.object, k: 0 });
+  const who = hit ? owner(hit.object) : {};
+  const stick = hit && (who.walker || who.judge !== undefined) ? anchor(hit.object) : undefined;
+  const local = to.clone();
+  const localNormal = normal.clone();
+  if (stick) {
+    stick.updateWorldMatrix(true, false);
+    stick.worldToLocal(local);
+    localNormal.transformDirection(inverse.copy(stick.matrixWorld).invert());
+  }
+  tomatoes.push({ mesh, from, to, normal, anchor: stick, local, localNormal, hit: hit !== undefined, k: 0 });
 });
+
+/** Where a splat can stick. Meshes are stretched to make thin parts, and a splat on one stretches with it. */
+function anchor(o: THREE.Object3D): THREE.Object3D {
+  let n = o;
+  while (n.parent && (n as THREE.Mesh).isMesh) n = n.parent;
+  return n;
+}
 
 function land(tm: Tomato): void {
   tm.mesh.removeFromParent();
-  if (!tm.target) return;
+  if (!tm.hit) return;
+  const who = tm.anchor ? owner(tm.anchor) : {};
+  // The model left the building before the tomato arrived.
+  if (tm.anchor && !who.walker && who.judge === undefined) return;
+  if (tm.anchor) tm.normal.copy(tm.localNormal).transformDirection(tm.anchor.matrixWorld);
   thrown += 1;
   const splat = new THREE.Group();
   for (let i = 0; i < 5; i++) {
@@ -263,13 +288,12 @@ function land(tm: Tomato): void {
   splat.position.copy(tm.to).addScaledVector(tm.normal, 0.012);
   splat.lookAt(tm.to.clone().add(tm.normal));
   scene.add(splat);
-  const who = owner(tm.target);
   if (who.walker) {
     who.walker.flinch();
-    tm.target.attach(splat);
+    tm.anchor?.attach(splat);
     toast(pick(rng, TOMATO_MODEL));
   } else if (who.judge !== undefined) {
-    tm.target.attach(splat);
+    tm.anchor?.attach(splat);
     panel.hit(who.judge);
     toast(TOMATO_JUDGE[who.judge] ?? '');
   } else {
@@ -319,6 +343,7 @@ function frame(now: number): void {
     const tm = tomatoes[i] as Tomato;
     tm.k += dt / 0.45;
     const k = Math.min(1, tm.k);
+    if (tm.anchor) tm.to.copy(tm.local).applyMatrix4(tm.anchor.matrixWorld);
     tm.mesh.position.lerpVectors(tm.from, tm.to, k);
     tm.mesh.position.y += Math.sin(k * Math.PI) * 0.9;
     tm.mesh.rotation.x += dt * 12;

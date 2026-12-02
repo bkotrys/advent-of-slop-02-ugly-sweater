@@ -66,6 +66,7 @@ export function buildStage(scene: THREE.Scene, rng: Rng, calm: boolean): Stage {
   const skirt = new THREE.Mesh(new THREE.BoxGeometry(2.44, 0.42, 17.54), new THREE.MeshStandardMaterial({ color: '#b8232f', roughness: 1 }));
   skirt.position.set(0, 0.21, -4.6);
   scene.add(skirt);
+  solids.push(skirt);
 
   // Fairy lights along both edges, chasing.
   const bulbs = new THREE.InstancedMesh(new THREE.SphereGeometry(0.045, 10, 8), new THREE.MeshBasicMaterial(), 2 * 30);
@@ -83,6 +84,7 @@ export function buildStage(scene: THREE.Scene, rng: Rng, calm: boolean): Stage {
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(34, 12), new THREE.MeshStandardMaterial({ color: '#3a4152', roughness: 1 }));
   wall.position.set(0, 6, -13.4);
   scene.add(wall);
+  solids.push(wall);
   const curtainTex = canvasTexture(512, 64, (g) => {
     for (let x = 0; x < 512; x++) {
       const k = 0.5 + 0.5 * Math.sin((x / 512) * Math.PI * 2 * 14);
@@ -93,6 +95,7 @@ export function buildStage(scene: THREE.Scene, rng: Rng, calm: boolean): Stage {
   const curtain = new THREE.Mesh(new THREE.PlaneGeometry(8, 5.2), new THREE.MeshStandardMaterial({ map: curtainTex, roughness: 0.9 }));
   curtain.position.set(0, 2.6, -13.3);
   scene.add(curtain);
+  solids.push(curtain);
   const slit = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 2.9), new THREE.MeshBasicMaterial({ color: '#050408' }));
   slit.position.set(0.3, 1.95, -13.28);
   scene.add(slit);
@@ -125,6 +128,7 @@ export function buildStage(scene: THREE.Scene, rng: Rng, calm: boolean): Stage {
   banner.position.set(0.1, 6.15, -13.25);
   banner.rotation.z = -0.035;
   scene.add(banner);
+  solids.push(banner);
 
   // Candy cane posts at the entrance.
   const caneTex = canvasTexture(64, 64, (g) => {
