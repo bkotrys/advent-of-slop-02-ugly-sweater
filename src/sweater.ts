@@ -298,6 +298,39 @@ function texture(canvas: HTMLCanvasElement): THREE.CanvasTexture {
   return tex;
 }
 
+/** One stitch as a height map, tiled over the sweater so the knitting catches the light. */
+let stitchTile: HTMLCanvasElement | undefined;
+export function knitBump(cols: number, rows: number): THREE.CanvasTexture {
+  if (stitchTile === undefined) {
+    stitchTile = document.createElement('canvas');
+    stitchTile.width = stitchTile.height = 32;
+    const g = stitchTile.getContext('2d');
+    if (g === null) throw new Error('No 2D canvas');
+    g.fillStyle = '#000';
+    g.fillRect(0, 0, 32, 32);
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+    for (const [width, grey] of [
+      [14, '#3a3a3a'],
+      [10, '#8a8a8a'],
+      [5, '#ffffff'],
+    ] as const) {
+      g.lineWidth = width;
+      g.strokeStyle = grey;
+      g.beginPath();
+      g.moveTo(6.4, 1.6);
+      g.lineTo(16, 27.2);
+      g.lineTo(25.6, 1.6);
+      g.stroke();
+    }
+  }
+  const tex = new THREE.CanvasTexture(stitchTile);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(cols, rows);
+  tex.anisotropy = 8;
+  return tex;
+}
+
 function sleeveCanvas(palette: string[], odd: boolean, rng: Rng): HTMLCanvasElement {
   const cols = 24;
   const rows = 44;
@@ -334,7 +367,7 @@ export interface SweaterDesign {
   dispose(): void;
 }
 
-export function makeSweater(rng: Rng): SweaterDesign {
+export function makeSweater(rng: Rng, force: Feature[] = []): SweaterDesign {
   const palette = pick(rng, PALETTES);
   const grid = new Uint8Array(COLS * ROWS);
   const set = (x: number, y: number, c: number): void => {
@@ -401,6 +434,7 @@ export function makeSweater(rng: Rng): SweaterDesign {
   ];
   for (const [f, p] of odds) if (chance(rng, p)) features.add(f);
   while (features.size < 2) features.add(pick(rng, odds)[0]);
+  for (const f of force) features.add(f);
   if (slogan.typo === true) features.add('typo');
 
   const canvas = renderStitches(grid, COLS, ROWS, palette, rng);

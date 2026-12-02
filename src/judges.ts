@@ -166,11 +166,13 @@ export class JudgePanel {
     part(grandma, sphere, skin, [0, 1.42, -0.28], [0.16, 0.17, 0.16]);
     part(grandma, sphere, grey, [0, 1.47, -0.33], [0.17, 0.15, 0.16]);
     part(grandma, sphere, grey, [0, 1.62, -0.36], 0.075);
-    const frame = std('#c21f2e', { metalness: 0.3 });
-    const ring = new THREE.TorusGeometry(0.04, 0.007, 6, 16);
+    const frame = std('#c9a23a', { metalness: 0.7, roughness: 0.3 });
+    const white = std('#fbfbf4', { roughness: 0.4 });
+    const ring = new THREE.TorusGeometry(0.042, 0.005, 6, 20);
     for (const side of [-1, 1]) {
-      part(grandma, ring, frame, [side * 0.06, 1.44, -0.125]);
-      part(grandma, sphere, dark, [side * 0.06, 1.44, -0.135], 0.014);
+      part(grandma, ring, frame, [side * 0.06, 1.44, -0.108]);
+      part(grandma, sphere, white, [side * 0.06, 1.44, -0.13], [0.03, 0.032, 0.012]);
+      part(grandma, sphere, dark, [side * 0.06, 1.438, -0.12], 0.013);
       const arm = part(grandma, new THREE.CylinderGeometry(0.06, 0.05, 0.4, 10), cardigan, [side * 0.2, 1.08, -0.12]);
       arm.rotation.set(-1.0, 0, side * 0.5);
       this.hands.push(part(grandma, sphere, skin, [side * 0.08, 1.02, 0.07], 0.05));
@@ -264,7 +266,8 @@ export class JudgePanel {
     part(this.uncleHead, box, std('#4a3a2a'), [0, -0.06, 0.16], [0.13, 0.035, 0.03]);
     for (const side of [-1, 1]) {
       part(this.uncleHead, sphere, grey, [side * 0.15, 0.02, -0.03], [0.05, 0.09, 0.1]);
-      part(this.uncleHead, sphere, dark, [side * 0.06, 0.03, 0.155], 0.016);
+      part(this.uncleHead, sphere, white, [side * 0.06, 0.03, 0.152], [0.03, 0.028, 0.014]);
+      part(this.uncleHead, sphere, dark, [side * 0.057, 0.027, 0.163], 0.013);
       part(this.uncleHead, box, std('#4a3a2a'), [side * 0.06, 0.075, 0.155], [0.07, 0.016, 0.014]).rotation.z = side * 0.4;
     }
     part(uncle, new THREE.CylinderGeometry(0.05, 0.05, 0.24, 12), std('#1f4a3a', { metalness: 0.3 }), [-0.42, TABLE_Y + 0.12, 0.05]);

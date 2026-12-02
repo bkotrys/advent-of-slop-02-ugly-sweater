@@ -1,9 +1,15 @@
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import './style.css';
 import { JudgePanel, judge } from './judges';
-import { POSE_Z, START_Z, Walker } from './model';
+import { POSE_Z, START_Z, Walker, isPose, isStyle } from './model';
 import { mulberry32, pick, shuffle } from './rng';
-import { makeSweater } from './sweater';
+import { type Feature, makeSweater } from './sweater';
 import { buildStage } from './stage';
 import { FEATURE_LABEL, IDLE, PERSONAS, TICKER, TOMATO_JUDGE, TOMATO_MISS, TOMATO_MODEL, TPOSE_LINE, TRIP_LINES, type Persona } from './text';
 
@@ -18,7 +24,7 @@ const rng = mulberry32((Date.now() ^ (Math.random() * 1e9)) >>> 0);
 
 const canvas = el<HTMLCanvasElement>('stage');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -30,11 +36,42 @@ const stage = buildStage(scene, rng, calm);
 const panel = new JudgePanel(rng);
 scene.add(panel.group);
 
+// A soft room to reflect in the bells, the tinsel and the disco ball.
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.07;
+
+// The picture: only real lights glow, and the corners fall away like a cheap broadcast camera.
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.28, 0.4, 2.6);
+// A soft start to the halo, so a twinkling bulb does not pop.
+const knee = (bloom.highPassUniforms as Record<string, THREE.IUniform<number> | undefined>).smoothWidth;
+if (knee) knee.value = 1.5;
+composer.addPass(bloom);
+composer.addPass(
+  new ShaderPass({
+    uniforms: { tDiffuse: { value: null }, amount: { value: 0.5 } },
+    vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader:
+      'uniform sampler2D tDiffuse; uniform float amount; varying vec2 vUv; void main() { vec4 c = texture2D(tDiffuse, vUv); c.rgb *= 1.0 - amount * smoothstep(0.38, 0.9, length(vUv - 0.5)); gl_FragColor = c; }',
+  }),
+);
+composer.addPass(new OutputPass());
+
+// For looking at one thing at a time: ?pose=dab&style=sneak&with=tinsel,lights
+const query = new URLSearchParams(window.location.search);
+const poseAsked = query.get('pose');
+const styleAsked = query.get('style');
+const want = { ...(isPose(poseAsked) ? { pose: poseAsked } : {}), ...(isStyle(styleAsked) ? { style: styleAsked } : {}) };
+const withFeatures = (query.get('with') ?? '').split(',').filter((f) => f in FEATURE_LABEL) as Feature[];
+
 let portrait = false;
 function resize(): void {
   const w = window.innerWidth;
   const h = window.innerHeight;
   renderer.setSize(w, h, false);
+  composer.setPixelRatio(renderer.getPixelRatio());
+  composer.setSize(w, h);
   portrait = w / h < 0.9;
   camera.aspect = w / h;
   camera.fov = portrait ? 60 : 42;
@@ -144,13 +181,14 @@ let first = true;
 function spawn(): void {
   if (deck.length === 0) deck = shuffle(rng, PERSONAS);
   const persona = deck.pop() as Persona;
-  const walker = new Walker(makeSweater(rng), persona, rng, first ? -5.5 : START_Z);
+  const walker = new Walker(makeSweater(rng, withFeatures), persona, rng, first ? -5.5 : START_Z, want);
   first = false;
   walker.onArrive = () => startJudging(walker);
   walker.onTrip = () => toast(pick(rng, TRIP_LINES));
   scene.add(walker.group);
   current = walker;
   panel.reset();
+  stage.score('--');
   clearJudges();
   showNow(walker);
 }
@@ -174,6 +212,7 @@ function startJudging(w: Walker): void {
       (ui.verdict.querySelector('b') as HTMLElement).textContent = `${v.total} / 30`;
       (ui.verdict.querySelector('p') as HTMLElement).textContent = v.verdict;
       ui.verdict.classList.add('show');
+      stage.score(String(v.total));
       shame.push({ who: w.persona.name, sweater: w.design.name, total: v.total });
       shame.sort((a, b) => b.total - a.total);
       shame = shame.slice(0, 3);
@@ -383,7 +422,7 @@ function frame(now: number): void {
   }
   camera.lookAt(camLook);
 
-  renderer.render(scene, camera);
+  composer.render();
   requestAnimationFrame(frame);
 }
 

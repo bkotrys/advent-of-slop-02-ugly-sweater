@@ -134,6 +134,7 @@ export const TICKER = [
   'Uncle Gary has now asked four times about the bake sale',
   'This broadcast is sponsored by Itch-B-Gone, the cream that tries',
   'Grandma would like everyone to know there is soup',
+  'The snow machine is on loan from the drama club. It is stuck on',
 ];
 
 export const TRIP_LINES = [
